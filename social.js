@@ -1,5 +1,5 @@
 // Accounts, groups and friends: the pages and the calls. The rooms and the game itself live in app.js.
-import cfg from './config.js?v=0cc97823'; import { icon } from './icons.js?v=0cc97823'; import { avatar } from './avatars.js?v=0cc97823';
+import cfg from './config.js?v=931d962f'; import { icon } from './icons.js?v=931d962f'; import { avatar } from './avatars.js?v=931d962f';
 export const S = { me: null, group: null, friends: null, seg: 'groups', span: 'month', code: '', busy: false };
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 let KEY; export const key = () => { try { KEY ||= localStorage.getItem('qd_acct'); if (!KEY) { KEY = [...crypto.getRandomValues(new Uint8Array(32))].map(b => b.toString(16).padStart(2, '0')).join(''); localStorage.setItem('qd_acct', KEY); } } catch { KEY ||= [...crypto.getRandomValues(new Uint8Array(32))].map(b => b.toString(16).padStart(2, '0')).join(''); } return KEY; };
