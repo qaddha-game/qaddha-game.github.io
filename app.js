@@ -1,4 +1,4 @@
-import TX from './text.js'; import * as LOGO from './logo.js'; import { avatar, COUNT } from './avatars.js'; import { play, wake, setVolumes, setMood } from './sound.js'; import cfg from './config.js'; import { icon } from './icons.js'; import SIZE from './sizes.js';
+import TX from './text.js?v=7b245f55'; import * as LOGO from './logo.js?v=7b245f55'; import { avatar, COUNT } from './avatars.js?v=7b245f55'; import { play, wake, setVolumes, setMood } from './sound.js?v=7b245f55'; import cfg from './config.js?v=7b245f55'; import { icon } from './icons.js?v=7b245f55'; import SIZE from './sizes.js?v=7b245f55';
 const $ = s => document.querySelector(s), app = $('#app'), sheet = $('#sheet');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const west = s => String(s).replace(/[٠-٩]/g, d => d.charCodeAt(0) - 1632).replace(/[۰-۹]/g, d => d.charCodeAt(0) - 1776);
