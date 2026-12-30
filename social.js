@@ -1,11 +1,13 @@
 // Accounts, groups and friends: the pages and the calls. The rooms and the game itself live in app.js.
-import cfg from './config.js?v=931d962f'; import { icon } from './icons.js?v=931d962f'; import { avatar } from './avatars.js?v=931d962f';
+import cfg from './config.js?v=81851da5'; import { icon } from './icons.js?v=81851da5'; import { avatar } from './avatars.js?v=81851da5';
 export const S = { me: null, group: null, friends: null, seg: 'groups', span: 'month', code: '', busy: false };
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 let KEY; export const key = () => { try { KEY ||= localStorage.getItem('qd_acct'); if (!KEY) { KEY = [...crypto.getRandomValues(new Uint8Array(32))].map(b => b.toString(16).padStart(2, '0')).join(''); localStorage.setItem('qd_acct', KEY); } } catch { KEY ||= [...crypto.getRandomValues(new Uint8Array(32))].map(b => b.toString(16).padStart(2, '0')).join(''); } return KEY; };
 export const forgetKey = () => { KEY = null; try { localStorage.removeItem('qd_acct'); } catch {} S.me = S.group = S.friends = null; };
 export async function api(m) { try { const r = await fetch(cfg.server + '/api', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + key() }, body: JSON.stringify(m) }); return await r.json(); } catch { return { err: 'net' }; } }
-export async function hello(me) { const r = await api({ a: 'hi', name: me.name.trim(), av: me.av }); if (!r.err) S.me = r; return r; }
+// Asks who this device is, without making an account. S.known: the server has answered.
+export async function look() { const r = await api({ a: 'me' }); if (!r.err) S.me ||= r; if (!r.err || r.err === 'account') S.known = true; return S.known; }
+export async function hello(me) { const r = await api({ a: 'hi', name: me.name.trim(), av: me.av }); if (!r.err) { S.me = r; S.known = true; } return r; }
 const face = p => `<span class="av" data-html="${esc(p.av)}">${avatar(p.av)}</span>`;
 const table = (T, rows, mine, act) => `<div class="col scr lg"><div class="lgh"><span></span><span class="sp"></span><span>${T.lgG}</span><span>${T.lgW}</span><span>${T.lgP}</span></div>${rows.map(r => `<${act ? 'button' : 'div'} class="lgr ${r.id === mine ? 'me' : ''}" ${act ? `data-a="${act}" data-v="${r.id}"` : ''}><b class="pl">${r.place || '–'}</b>${face(r)}<span class="sp nm">${esc(r.name)}</span><span>${r.games}</span><span>${r.wins}</span><b>${r.pts}</b></${act ? 'button' : 'div'}>`).join('')}</div>`;
 const spans = T => `<div class="seg">${[['month', T.month], ['all', T.allTime]].map(([v, t]) => `<button data-a="gspan" data-v="${v}" aria-pressed="${S.span === v}">${t}</button>`).join('')}</div>`;
