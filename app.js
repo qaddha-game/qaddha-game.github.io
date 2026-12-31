@@ -1,4 +1,4 @@
-import TX from './text.js?v=eea5abf2'; import * as LOGO from './logo.js?v=eea5abf2'; import { avatar, COUNT } from './avatars.js?v=eea5abf2'; import { play, prepare, wake, setVolumes, setMood } from './sound.js?v=eea5abf2'; import cfg from './config.js?v=eea5abf2'; import { icon } from './icons.js?v=eea5abf2'; import SIZE from './sizes.js?v=eea5abf2'; import * as So from './social.js?v=eea5abf2';
+import TX from './text.js?v=1f534106'; import * as LOGO from './logo.js?v=1f534106'; import { avatar, COUNT } from './avatars.js?v=1f534106'; import { play, prepare, wake, setVolumes, setMood } from './sound.js?v=1f534106'; import cfg from './config.js?v=1f534106'; import { icon } from './icons.js?v=1f534106'; import SIZE from './sizes.js?v=1f534106'; import * as So from './social.js?v=1f534106';
 const $ = s => document.querySelector(s), app = $('#app'), sheet = $('#sheet');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const west = s => String(s).replace(/[٠-٩]/g, d => d.charCodeAt(0) - 1632).replace(/[۰-۹]/g, d => d.charCodeAt(0) - 1776);
@@ -6,7 +6,7 @@ const store = { get(k, d) { try { return JSON.parse(localStorage.getItem('qd_' +
 const me = { name: '', av: 'a' + Math.floor(Math.random() * COUNT), lang: 'ar',  fx: 80, mu: 35, rx: 80, fxOn: true, muOn: true, rxOn: true, games: 0, wins: 0, ...store.get('me', {}) }, save = () => { const { th, ...m } = me; store.set('me', m); };
 // Light or dark follows the phone, also when it changes. A press on the button is kept (thx) only while it differs from the phone.
 const sys = matchMedia('(prefers-color-scheme:light)'), theme = () => me.th = me.thx || (sys.matches ? 'light' : 'dark'), setTheme = v => { me.thx = v === (sys.matches ? 'light' : 'dark') ? null : v; theme(); save(); render(); }; theme(); sys.addEventListener?.('change', () => { theme(); render(); });
-let T = TX[me.lang], tab = 'home', V = null, net = null, off = 0, imgs = {}, draft = { text: '', n: null }, code = '', stage = 0, last = '', beat = null, pics = null, counted = '', demoBank = null, lt = 'who', mineCats = null, rejoin = '', pend = null, ft = 'rank', tray = false, badCode = false, joining = false;
+let T = TX[me.lang], tab = 'home', V = null, net = null, off = 0, imgs = {}, draft = { text: '', n: null }, code = '', stage = 0, last = '', beat = null, pics = null, demoBank = null, lt = 'who', mineCats = null, rejoin = '', pend = null, ft = 'rank', tray = false, badCode = false, joining = false;
 const num = n => String(n), dir = l => l === 'en' ? 'ltr' : 'rtl';
 // ---- small DOM patcher: keeps focus, typing and running transitions
 function patch(el, html) { const t = document.createElement('template'); t.innerHTML = html; kids(el, t.content); }
@@ -124,7 +124,7 @@ function final() {
   const sum = () => awards().map(([k, s, q]) => `<div class="line aw" data-k="a${k}"><span class="gi">${icon(k)}</span><div class="t"><small>${T.st[k]}</small><b>${esc(s)}</b>${q ? `<small>${esc(q)}</small>` : ''}</div></div>`).join('');
   return top(T.final) + `<div class="col" data-k="final" style="max-width:720px;width:100%;margin:0 auto"><section class="win"><div class="row" style="gap:${w.length > 3 ? 10 : 24}px">${w.slice(0, 5).map(p => pic({ ...p, crown: true }, w.length > 1 ? 'less' : '')).join('')}</div><h1>${esc(title)}</h1><p class="note">${by}</p></section>
     ${seg('ft', [['rank', T.rank], ['sum', T.sumT]], ft)}<div class="col scr" data-k="ft${ft}">${ft === 'rank' ? rank() : sum()}</div>
-    <div class="ends"><button class="go" data-a="share">${icon('share')} ${T.share}</button>${isHost() ? `<button class="alt" data-a="again">${T.again}</button>` : `<p class="note c">${T.waitAgain}</p>`}<button class="alt" data-a="leave">${T.home}</button></div></div><div class="conf" data-k="conf" aria-hidden="true">${stage ? CONF : ''}</div>`;
+    <div class="ends"><button class="go" data-a="share">${icon('share')} ${T.share}</button>${isHost() ? `<button class="alt" data-a="again">${T.again}</button>` : `<p class="note c">${T.waitAgain}</p>`}<button class="alt" data-a="leave">${T.home}</button></div></div><div class="conf" data-k="conf" aria-hidden="true">${stage === 1 ? CONF : ''}</div>`;
 }
 const CONF = Array.from({ length: 46 }, (_, i) => `<i style="left:${(i * 37) % 100}%;background:${['#ffb23a', '#ff7147', '#8a78ff', '#4be39d', '#ff8fb0'][i % 5]};animation-duration:${2.4 + (i * 7 % 20) / 10}s;animation-delay:${(i * 13 % 15) / 10}s"></i>`).join('');
 // ---- render
@@ -148,19 +148,22 @@ function state(v) {
   const was = V; V = v; joining = false; busyMake(false); prepare(); if (v.q && v.phase === 'ask' && !net?.local) { const l = store.get('seen', []); if (!l.includes(v.q.id)) store.set('seen', [...l, v.q.id].slice(-1500)); } if (mineCats && v.phase === 'lobby') v.set.cats = mineCats; off = v.now - Date.now(); const key = v.phase + v.qi + !!v.bonus?.on;
   if (key !== last) {
     last = key; stage = 0; draft = { text: '', n: null, v: null, b: null }; scrollTo(0, 0); sheet.innerHTML = ''; if (v.phase !== 'board' && v.phase !== 'review') tray = false; if (v.phase === 'final') ft = 'rank'; if (v.phase === 'lobby') lt = 'who';
+    // A finished game is counted and celebrated once. Seeing it again after a reload is quiet.
+    const gid = v.phase === 'final' ? v.gid || v.code + v.board[0].ms + v.board[0].score : '', again = !!gid && store.get('done', []).includes(gid); if (again) stage = 2;
+    if (net && !net.local) store.set('room', { c: v.code, at: Date.now(), over: v.phase === 'final' });
     if (v.phase === 'ask') { play('ask'); setTimeout(() => { if (matchMedia('(min-width:900px)').matches) $('#ans')?.focus(); }, 60); }
     if (v.phase === 'review') { const r = v.rows.find(x => x.id === v.me); play(!r ? 'pop' : r.ok ? 'good' : 'bad'); }
-    if (v.phase === 'board' || v.phase === 'final') setTimeout(() => { if (V?.phase !== v.phase) return; stage = 1; render(); follow(); const r = V.board.find(x => x.id === V.me); if (v.phase === 'final') play('win'); else if (r?.move) play(r.move > 0 ? 'up' : 'down'); else play('pop'); }, v.phase === 'final' ? 300 : 900);
-    if (v.phase === 'final' && counted !== v.code + v.board[0].ms + v.board[0].score) { counted = v.code + v.board[0].ms + v.board[0].score; if (!net.local && !who(v.me).watch) { me.games++; if (v.board.find(r => r.id === v.me)?.place === 1) me.wins++; save(); } }
+    if ((v.phase === 'board' || v.phase === 'final') && !again) setTimeout(() => { if (V?.phase !== v.phase) return; stage = 1; render(); follow(); const r = V.board.find(x => x.id === V.me); if (v.phase === 'final') play('win'); else if (r?.move) play(r.move > 0 ? 'up' : 'down'); else play('pop'); }, v.phase === 'final' ? 300 : 900);
+    if (v.phase === 'final' && !again) { store.set('done', [...store.get('done', []), gid].slice(-30)); if (!net.local && !who(v.me).watch) { me.games++; if (v.board.find(r => r.id === v.me)?.place === 1) me.wins++; save(); } }
   } else if (was && v.phase === 'lobby' && v.players.length > was.players.length) play('join');
   if (pend && v.phase === 'lobby' && v.mygroups?.some(g => g.id === pend)) { send({ t: 'set', group: pend, access: 'group' }); pend = null; }
   render();
   remix();
 }
 function follow() { const s = $('#tb'), i = V.board?.findIndex(r => r.id === V.me); if (s && i >= 0) s.scrollTo({ top: i * 66 + 29 - s.clientHeight / 2, behavior: 'smooth' }); }
-function quit(msg) { joining = false; busyMake(false); net?.close(); net = null; V = null; last = ''; rejoin = ''; store.set('room', null); here(''); if (/^#r/.test(location.hash)) history.replaceState(null, '', location.pathname); render(); if (msg) toast(msg); if (tab === 'groups' && So.S.group) setTimeout(() => soc(So.api({ a: 'group', id: So.S.group.id }), asGroup), 400); }
+function quit(msg) { joining = false; busyMake(false); if (!msg && V) net?.bye?.(); net?.close(); net = null; V = null; last = ''; rejoin = ''; store.set('room', null); here(''); if (/^#r/.test(location.hash)) history.replaceState(null, '', location.pathname); render(); if (msg) toast(msg); if (tab === 'groups' && So.S.group) setTimeout(() => soc(So.api({ a: 'group', id: So.S.group.id }), asGroup), 400); }
 // ---- connection
-function got(m) { if (m.t === 'state') state(m); else if (m.t === 'img') { imgs[m.id] = m; } else if (m.t === 'react') react(m); else if (m.t === 'err') { if (m.fatal) { if (m.err === 'nocode' && !V && tab === 'home' && code.length === 6) { badCode = true; play('bad'); quit(); } else quit(T.err[m.err]); } else toast(T.err[m.err] || m.err); } }
+function got(m) { if (m.t === 'state') state(m); else if (m.t === 'img') { imgs[m.id] = m; } else if (m.t === 'react') react(m); else if (m.t === 'err') { if (m.fatal) { if (m.err === 'nocode' && !V && tab === 'home' && code.length === 6) { badCode = true; play('bad'); quit(); } else quit(T.err[m.err === 'nocode' ? 'over' : m.err]); } else toast(T.err[m.err] || m.err); } }
 function token() { let t = store.get('tok'); if (!t) { t = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join(''); store.set('tok', t); } return t; }
 // A reload goes straight back into the room. A fresh opening starts at home, with a button to return.
 function here(c) { try { if (c === undefined) return sessionStorage.getItem('qd_in') || ''; sessionStorage.setItem('qd_in', c); } catch {} return ''; }
@@ -169,7 +172,7 @@ function online(c) {
   let ws, dead = false, n = 0, ping; imgs = {};
   const open = () => { ws = new WebSocket(cfg.server.replace(/^http/, 'ws') + '/ws/' + c); ws.onopen = () => { n = 0; ws.send(JSON.stringify({ t: 'hi', token: token(), name: me.name, av: me.av, seen: store.get('seen', []), acct: So.key() })); }; ws.onmessage = e => got(JSON.parse(e.data)); ws.onclose = () => { if (dead) return; if (!V && n > 1) return quit(T.err.net); toast(T.err.net); setTimeout(open, Math.min(8000, 700 * 2 ** n++)); }; };
   rejoin = ''; here(c); open(); ping = setInterval(() => ws.readyState === 1 && ws.send('{"t":"ping"}'), 25000); store.set('room', { c, at: Date.now() });
-  return { send: m => ws.readyState === 1 ? ws.send(JSON.stringify(m)) : toast(T.err.net), close() { dead = true; clearInterval(ping); ws.close(); } };
+  return { send: m => ws.readyState === 1 ? ws.send(JSON.stringify(m)) : toast(T.err.net), bye() { if (ws.readyState === 1) ws.send('{"t":"bye"}'); }, close() { dead = true; clearInterval(ping); ws.close(); } };
 }
 const named = () => { if (me.name.trim()) return true; toast(T.err.name); $('#name')?.focus(); };
 // ---- reactions
@@ -180,14 +183,14 @@ function react(m) { if (!V) return; play(m.r); const d = document.createElement(
 const soc = async (p, ok) => { So.S.busy = true; const r = await p; So.S.busy = false; if (r.err) return toast(T.err[r.err] || r.err); await ok?.(r); render(); }, asGroup = r => { So.S.group = r; }, asMe = r => { So.S.me = r; mark(); };
 // The link to Google is remembered here too, so that the profile is right before the server answers
 function linked() { return So.S.me ? So.S.me.google : !So.S.known && store.get('google', false); }
-function mark() { store.set('google', !!So.S.me?.google); }
-async function whoami() { if (cfg.server && !So.S.known && await So.look()) { mark(); if (!V && tab === 'me') render(); } }
+function mark() { store.set('google', !!So.S.me?.google); if (So.S.me) { me.games = So.S.me.games; me.wins = So.S.me.wins; save(); } } // with an account, the numbers are the server's
+async function whoami() { if (cfg.server && await So.look()) { mark(); if (!V && tab === 'me') render(); } }
 async function openGroups(again) { if (!named()) return; tab = 'groups'; render(); if (!again || !So.S.me) await soc(So.hello(me)); if (So.S.seg === 'friends') { await So.loadFriends(); render(); } }
 const googled = jwt => soc(So.hello(me).then(r => r.err ? r : So.api({ a: 'google', jwt })), r => { asMe(r); if (r.name) { me.name = r.name; me.av = me.av.startsWith('data:') ? me.av : r.av; save(); const n = $('#name'); if (n) n.value = me.name; } toast(T.acctOn); });
 const say = async (text, url) => { try { if (navigator.share) return await navigator.share({ text: text + url }); } catch (e) { if (e.name === 'AbortError') return; } open('https://wa.me/?text=' + encodeURIComponent(text + url), '_blank', 'noopener'); };
 async function shareCard() {
   toast(T.making); try {
-    const { card } = await import('./card.js?v=eea5abf2'), { w, by, title } = finalInfo(), P = r => { const p = who(r.id); return { ...r, name: p.name, av: p.av === 'img' ? 'a0' : p.av, img: p.av === 'img' ? imgs[p.id]?.img : null }; };
+    const { card } = await import('./card.js?v=1f534106'), { w, by, title } = finalInfo(), P = r => { const p = who(r.id); return { ...r, name: p.name, av: p.av === 'img' ? 'a0' : p.av, img: p.av === 'img' ? imgs[p.id]?.img : null }; };
     const b = await card({ rows: V.board.map(P), win: w.slice(0, 3).map(p => P({ id: p.id })), title, by, awards: awards().slice(0, 4).map(([k, s]) => ({ t: T.st[k], s })), lang: me.lang, T, teams: V.teams?.map(t => ({ ...t, color: TC[t.t], name: T.team(T.teamN[t.t]) })) }), f = new File([b], 'qaddha.png', { type: 'image/png' }); $('#toast').classList.remove('on');
     pics = { b, f }; const u = URL.createObjectURL(b); sheet.innerHTML = `<div class="sheet cardsh" role="dialog" aria-modal="true" aria-label="${T.share}"><img src="${u}" alt=""><button class="go" data-a="sendcard">${icon('share')} ${T.share}</button><button class="alt" data-a="shut">${T.close}</button></div>`;
   } catch { toast(T.err.net); }
@@ -196,7 +199,7 @@ async function sendCard() { const { b, f } = pics; try { if (navigator.canShare?
 async function enter(c) { if (So.S.me?.name !== me.name.trim() || (/^a\d/.test(me.av) && So.S.me.av !== me.av)) await Promise.race([So.hello(me), new Promise(r => setTimeout(r, 2500))]); net = online(c); }
 function join(c) { if (!/^\d{6}$/.test(c)) return toast(T.err.code); if (joining || !named()) return; joining = true; badCode = false; render(); enter(c); }
 async function make() { if (!named() || $('#mk')) return; busyMake(true); try { const r = await fetch(cfg.server + '/new', { method: 'POST' }), j = await r.json(); if (!j.code) { pend = null; busyMake(false); return toast(T.err[j.err] || T.err.net); } await enter(j.code); } catch { busyMake(false); toast(T.err.net); } }
-async function practice() { if (!me.name.trim()) { me.name = me.lang === 'ar' ? 'لاعب' : 'Player'; } imgs = {}; const { default: bots } = await import('./practice.js?v=eea5abf2'); net = bots(me, got); }
+async function practice() { if (!me.name.trim()) { me.name = me.lang === 'ar' ? 'لاعب' : 'Player'; } imgs = {}; const { default: bots } = await import('./practice.js?v=1f534106'); net = bots(me, got); }
 // ---- pictures
 function openPics() {
   sheet.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-label="${T.pickAv}"><div class="row"><h2 class="sp">${T.pickAv}</h2><button class="chip" data-a="shut">${T.close}</button></div><div class="avs">${robots()}</div><div class="three" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr))"><label class="alt c" style="display:grid;place-items:center;cursor:pointer">${T.up}<input type="file" accept="image/*" data-f hidden></label>${cfg.practice ? '' : `<label class="alt c" style="display:grid;place-items:center;cursor:pointer">${T.cam}<input type="file" accept="image/*" capture="user" data-f hidden></label>`}</div></div>`;
@@ -252,5 +255,5 @@ vv?.addEventListener('resize', room); vv?.addEventListener('scroll', room); docu
 // ---- start
 whoami(); const h = location.hash.slice(1); if (/^r\d{6}$/.test(h)) code = h.slice(1); else if (/^g[A-Z0-9]{6}$/i.test(h) && cfg.server) { So.S.code = h.slice(1).toUpperCase(); history.replaceState(null, '', location.pathname); if (me.name) setTimeout(() => openGroups()); else toast(T.err.name); }
 addEventListener('hashchange', () => { const x = location.hash.slice(1); if (/^r\d{6}$/.test(x) && !V) { code = x.slice(1); tab = 'home'; render(); } });
-const r0 = store.get('room'); if (cfg.server && me.name && r0 && Date.now() - r0.at < 3 * 3600e3 && (!code || code === r0.c)) rejoin = r0.c;
+const r0 = store.get('room'); if (cfg.server && me.name && r0 && Date.now() - r0.at < 3 * 3600e3 && (!code || code === r0.c) && (!r0.over || here() === r0.c)) rejoin = r0.c;
 const reload = rejoin && here() === rejoin; render(); if (reload) net = online(rejoin);
