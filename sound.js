@@ -1,5 +1,4 @@
-// Every sound is made here, no audio files.
-import { CROWD, RATE } from './crowd.js?v=81851da5';
+// The small sounds are made here. The eight reactions are real recordings (public domain, CC0), one mp3 each.
 let ac, vol = { fx: .8, mu: .35 }, fxOut, muOut;
 // fx and music have their own volume, from 0 to 1. Zero means off.
 export const setVolumes = (fx, mu) => { vol = { fx, mu }; if (ac) { fxOut.gain.setTargetAtTime(fx * 3, ac.currentTime, .03); muOut.gain.setTargetAtTime(mu * 1.1, ac.currentTime, .1); } };
@@ -22,11 +21,12 @@ const S = { pop: () => note(420, 0, .12, 'sine', .2, 760), tap: () => note(620, 
 // ---- reactions: what people do in a room, made of noise and a few notes
 const puff = (at, len, f, v = .5, q = 1, to) => { const t = ac.currentTime + at, s = ac.createBufferSource(), b = ac.createBuffer(1, Math.ceil(ac.sampleRate * len), ac.sampleRate), d = b.getChannelData(0), l = ac.createBiquadFilter(), g = ac.createGain(); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; s.buffer = b; l.type = 'bandpass'; l.frequency.setValueAtTime(f, t); if (to) l.frequency.exponentialRampToValueAtTime(to, t + len); l.Q.value = q; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + len); s.connect(l).connect(g).connect(fxOut); s.start(t); };
 Object.assign(S, { three: () => { note(440, 0, .28, 'triangle', .3); note(220, 0, .2, 'sine', .3); }, draw: () => { note(180, 0, 1.15, 'triangle', .12, 720); for (let i = 0; i < 6; i++) note(330 * 1.12 ** i, .1 + i * .17, .09, 'triangle', .13); }, go: () => { [523, 784, 1047].forEach(f => note(f, 0, .7, 'triangle', .18)); puff(0, .5, 5000, .12, .6); }, press: () => { note(392, 0, .08, 'triangle', .2); note(587, .07, .16, 'triangle', .2); } });
-// Made once, on first use, then kept
-const made = {}, sample = n => made[n] ||= (() => { const d = CROWD[n](), x = ac.createBuffer(1, d.length, RATE); x.getChannelData(0).set(d); return x; })(); function crowd(n) { const b = sample(n), s = ac.createBufferSource(), g = ac.createGain(); s.buffer = b; g.gain.value = .3; s.connect(g).connect(fxOut); s.start(); }
-for (const n in CROWD) S[n] = () => crowd(n);
-// Prepared one by one while people wait, so that the first press is not late
-let ready; export const prepare = () => { if (ready || !ac) return; ready = true; Object.keys(CROWD).forEach((n, i) => setTimeout(() => { try { sample(n); } catch {} }, 400 + i * 350)); };
+// Loaded while people wait in the room, so that the first press is not late
+const made = {}, sample = n => made[n] ||= fetch('s-' + n + '.mp3' + new URL(import.meta.url).search).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => new Promise((ok, no) => ac.decodeAudioData(b, ok, no))).catch(() => { delete made[n]; });
+const CROWD = ['clap', 'laugh', 'wow', 'horn', 'drum', 'sad', 'fire', 'hurry'];
+async function crowd(n) { const t = Date.now(), b = await sample(n); if (!b || Date.now() - t > 1500) return; const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = b; g.gain.value = .3; s.connect(g).connect(fxOut); s.start(); }
+for (const n of CROWD) S[n] = () => crowd(n);
+export const prepare = () => { if (ac) CROWD.forEach(sample); };
 export function play(n) { if (!vol.fx || !ac || document.hidden) return; const go = () => { try { S[n]?.(); } catch {} }; if (ac.state === 'running') go(); else { const t = Date.now(); ac.resume().then(() => { if (Date.now() - t < 700) go(); }).catch(() => {}); } }
 
 // ---- music: a short loop made of soft plucks, bass and light percussion. It gets tighter while a question is running.
