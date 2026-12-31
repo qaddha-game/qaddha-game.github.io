@@ -1,5 +1,5 @@
 // The picture of the result, made on the phone itself, ready for WhatsApp.
-import * as LOGO from './logo.js?v=0d2f2494'; import { avatar } from './avatars.js?v=0d2f2494';
+import * as LOGO from './logo.js?v=2c433c25'; import { avatar } from './avatars.js?v=2c433c25';
 const load = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
 export async function card({ rows, win, title, by, awards, lang, T, teams }) {
   const W = 1080, rtl = lang === 'ar', c = document.createElement('canvas'), shown = rows.slice(0, 8), H = 860 + (teams ? teams.length * 84 + 20 : 0) + shown.length * 92 + (rows.length > 8 ? 50 : 0) + awards.length * 104 + 150; c.width = W; c.height = H;
