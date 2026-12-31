@@ -1,4 +1,4 @@
-import TX from './text.js?v=ddd60a4b'; import * as LOGO from './logo.js?v=ddd60a4b'; import { avatar, COUNT } from './avatars.js?v=ddd60a4b'; import { play, prepare, wake, setVolumes, setMood } from './sound.js?v=ddd60a4b'; import cfg from './config.js?v=ddd60a4b'; import { icon } from './icons.js?v=ddd60a4b'; import SIZE from './sizes.js?v=ddd60a4b'; import * as So from './social.js?v=ddd60a4b';
+import TX from './text.js?v=eea5abf2'; import * as LOGO from './logo.js?v=eea5abf2'; import { avatar, COUNT } from './avatars.js?v=eea5abf2'; import { play, prepare, wake, setVolumes, setMood } from './sound.js?v=eea5abf2'; import cfg from './config.js?v=eea5abf2'; import { icon } from './icons.js?v=eea5abf2'; import SIZE from './sizes.js?v=eea5abf2'; import * as So from './social.js?v=eea5abf2';
 const $ = s => document.querySelector(s), app = $('#app'), sheet = $('#sheet');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const west = s => String(s).replace(/[٠-٩]/g, d => d.charCodeAt(0) - 1632).replace(/[۰-۹]/g, d => d.charCodeAt(0) - 1776);
@@ -93,7 +93,7 @@ const answers = () => `<div class="card"><h3>${V.more || !V.q.n ? T.some : T.all
 function review() {
   const H = isHost(), h = V.players.find(p => p.host)?.name || '';
   return top(qtop()) + `<div class="game" data-k="rev"><div class="col">${qcard(false)}${answers()}
-    <div class="col scr">${V.rows.map(r => { const p = who(r.id); return `<div class="line ${r.id === V.me ? 'mine' : ''}${tc(p)}" data-k="r${r.id}">${pic(p)}<div class="t"><b>${esc(p.name)}</b><span class="said">${esc(r.text) || T.noAns}</span><small>${why(r)}</small></div><span class="pts ${r.ok ? 'y' : 'x'}">${r.ok ? '+' + r.n : V.bonus?.on ? '-' + r.n : r.n}</span>${H && r.text ? `<button class="sw" role="switch" aria-checked="${r.ok}" data-a="toggle" data-v="${r.id}" aria-label="${esc(p.name)}: ${r.ok ? T.right : T.wrong}"></button>` : ''}</div>`; }).join('')}</div><p class="note">${H ? T.revHost : T.revWait(esc(h))}</p>
+    <div class="col scr">${V.rows.map(r => { const p = who(r.id); return `<div class="line ${r.id === V.me ? 'mine' : ''}${tc(p)}" data-k="r${r.id}">${pic(p)}<div class="t"><span class="nm">${esc(p.name)}</span><span class="said ${r.text ? '' : 'na'}">${esc(r.text) || T.noAns}</span>${r.why === 'none' ? '' : `<small>${why(r)}</small>`}</div><span class="pts pill ${r.ok ? 'y' : 'x'}">${r.ok ? '+' + r.n : V.bonus?.on ? '-' + r.n : r.n}</span>${H && r.text ? `<button class="sw" role="switch" aria-checked="${r.ok}" data-a="toggle" data-v="${r.id}" aria-label="${esc(p.name)}: ${r.ok ? T.right : T.wrong}"></button>` : ''}</div>`; }).join('')}</div><p class="note">${H ? T.revHost : T.revWait(esc(h))}</p>
     ${H ? `<button class="go" data-a="confirm">${T.confirm}</button>` : ''}</div>${side()}</div>`;
 }
 function board() {
@@ -187,7 +187,7 @@ const googled = jwt => soc(So.hello(me).then(r => r.err ? r : So.api({ a: 'googl
 const say = async (text, url) => { try { if (navigator.share) return await navigator.share({ text: text + url }); } catch (e) { if (e.name === 'AbortError') return; } open('https://wa.me/?text=' + encodeURIComponent(text + url), '_blank', 'noopener'); };
 async function shareCard() {
   toast(T.making); try {
-    const { card } = await import('./card.js?v=ddd60a4b'), { w, by, title } = finalInfo(), P = r => { const p = who(r.id); return { ...r, name: p.name, av: p.av === 'img' ? 'a0' : p.av, img: p.av === 'img' ? imgs[p.id]?.img : null }; };
+    const { card } = await import('./card.js?v=eea5abf2'), { w, by, title } = finalInfo(), P = r => { const p = who(r.id); return { ...r, name: p.name, av: p.av === 'img' ? 'a0' : p.av, img: p.av === 'img' ? imgs[p.id]?.img : null }; };
     const b = await card({ rows: V.board.map(P), win: w.slice(0, 3).map(p => P({ id: p.id })), title, by, awards: awards().slice(0, 4).map(([k, s]) => ({ t: T.st[k], s })), lang: me.lang, T, teams: V.teams?.map(t => ({ ...t, color: TC[t.t], name: T.team(T.teamN[t.t]) })) }), f = new File([b], 'qaddha.png', { type: 'image/png' }); $('#toast').classList.remove('on');
     pics = { b, f }; const u = URL.createObjectURL(b); sheet.innerHTML = `<div class="sheet cardsh" role="dialog" aria-modal="true" aria-label="${T.share}"><img src="${u}" alt=""><button class="go" data-a="sendcard">${icon('share')} ${T.share}</button><button class="alt" data-a="shut">${T.close}</button></div>`;
   } catch { toast(T.err.net); }
@@ -196,7 +196,7 @@ async function sendCard() { const { b, f } = pics; try { if (navigator.canShare?
 async function enter(c) { if (So.S.me?.name !== me.name.trim() || (/^a\d/.test(me.av) && So.S.me.av !== me.av)) await Promise.race([So.hello(me), new Promise(r => setTimeout(r, 2500))]); net = online(c); }
 function join(c) { if (!/^\d{6}$/.test(c)) return toast(T.err.code); if (joining || !named()) return; joining = true; badCode = false; render(); enter(c); }
 async function make() { if (!named() || $('#mk')) return; busyMake(true); try { const r = await fetch(cfg.server + '/new', { method: 'POST' }), j = await r.json(); if (!j.code) { pend = null; busyMake(false); return toast(T.err[j.err] || T.err.net); } await enter(j.code); } catch { busyMake(false); toast(T.err.net); } }
-async function practice() { if (!me.name.trim()) { me.name = me.lang === 'ar' ? 'لاعب' : 'Player'; } imgs = {}; const { default: bots } = await import('./practice.js?v=ddd60a4b'); net = bots(me, got); }
+async function practice() { if (!me.name.trim()) { me.name = me.lang === 'ar' ? 'لاعب' : 'Player'; } imgs = {}; const { default: bots } = await import('./practice.js?v=eea5abf2'); net = bots(me, got); }
 // ---- pictures
 function openPics() {
   sheet.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-label="${T.pickAv}"><div class="row"><h2 class="sp">${T.pickAv}</h2><button class="chip" data-a="shut">${T.close}</button></div><div class="avs">${robots()}</div><div class="three" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr))"><label class="alt c" style="display:grid;place-items:center;cursor:pointer">${T.up}<input type="file" accept="image/*" data-f hidden></label>${cfg.practice ? '' : `<label class="alt c" style="display:grid;place-items:center;cursor:pointer">${T.cam}<input type="file" accept="image/*" capture="user" data-f hidden></label>`}</div></div>`;
