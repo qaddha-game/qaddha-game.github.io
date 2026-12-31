@@ -1,13 +1,13 @@
 // The small sounds are made here. The eight reactions are real recordings (public domain, CC0), one mp3 each.
-let ac, vol = { fx: .8, mu: .35 }, fxOut, muOut;
-// fx and music have their own volume, from 0 to 1. Zero means off.
-export const setVolumes = (fx, mu) => { vol = { fx, mu }; if (ac) { fxOut.gain.setTargetAtTime(fx * 3, ac.currentTime, .03); muOut.gain.setTargetAtTime(mu * 1.1, ac.currentTime, .1); } };
+let ac, vol = { fx: .8, mu: .35, rx: .8 }, fxOut, muOut, rxOut;
+// Effects, music and people's reactions (rx) have their own volume, from 0 to 1. Zero means off.
+export const setVolumes = (fx, mu, rx) => { vol = { fx, mu, rx }; if (ac) { rxOut.gain.setTargetAtTime(rx * 3, ac.currentTime, .03); fxOut.gain.setTargetAtTime(fx * 3, ac.currentTime, .03); muOut.gain.setTargetAtTime(mu * 1.1, ac.currentTime, .1); } };
 let quiet;
 // iPhones start with sound locked, and the side switch mutes page sounds. Both are handled on the first touch.
 export const wake = () => {
   try {
     if (navigator.audioSession) navigator.audioSession.type = 'playback';
-    if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); const c = ac.createDynamicsCompressor(); c.connect(ac.destination); fxOut = ac.createGain(); muOut = ac.createGain(); fxOut.connect(c); muOut.connect(c); setVolumes(vol.fx, vol.mu); beat(); }
+    if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); const c = ac.createDynamicsCompressor(); c.connect(ac.destination); fxOut = ac.createGain(); muOut = ac.createGain(); rxOut = ac.createGain(); rxOut.connect(c); fxOut.connect(c); muOut.connect(c); setVolumes(vol.fx, vol.mu, vol.rx); beat(); }
     if (!quiet && !navigator.audioSession && /iP(hone|ad|od)/.test(navigator.userAgent)) { const n = 4000, b = new DataView(new ArrayBuffer(44 + n)), w = (o, s) => [...s].forEach((ch, i) => b.setUint8(o + i, ch.charCodeAt(0))); w(0, 'RIFF'); b.setUint32(4, 36 + n, true); w(8, 'WAVEfmt '); b.setUint32(16, 16, true); b.setUint16(20, 1, true); b.setUint16(22, 1, true); b.setUint32(24, 8000, true); b.setUint32(28, 8000, true); b.setUint16(32, 1, true); b.setUint16(34, 8, true); w(36, 'data'); b.setUint32(40, n, true); for (let i = 0; i < n; i++) b.setUint8(44 + i, 128); let s = ''; new Uint8Array(b.buffer).forEach(x => s += String.fromCharCode(x)); quiet = new Audio('data:audio/wav;base64,' + btoa(s)); quiet.loop = true; quiet.setAttribute('playsinline', ''); quiet.play().catch(() => quiet = null); }
     if (ac.state !== 'running') ac.resume().catch(() => {});
   } catch {}
@@ -24,10 +24,10 @@ Object.assign(S, { three: () => { note(440, 0, .28, 'triangle', .3); note(220, 0
 // Loaded while people wait in the room, so that the first press is not late
 const made = {}, sample = n => made[n] ||= fetch('s-' + n + '.mp3' + new URL(import.meta.url).search).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => new Promise((ok, no) => ac.decodeAudioData(b, ok, no))).catch(() => { delete made[n]; });
 const CROWD = ['clap', 'laugh', 'wow', 'horn', 'drum', 'sad', 'fire', 'hurry'];
-async function crowd(n) { const t = Date.now(), b = await sample(n); if (!b || Date.now() - t > 1500) return; const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = b; g.gain.value = .3; s.connect(g).connect(fxOut); s.start(); }
+async function crowd(n) { const t = Date.now(), b = await sample(n); if (!b || Date.now() - t > 1500) return; const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = b; g.gain.value = .3; s.connect(g).connect(rxOut); s.start(); }
 for (const n of CROWD) S[n] = () => crowd(n);
-export const prepare = () => { if (ac) CROWD.forEach(sample); };
-export function play(n) { if (!vol.fx || !ac || document.hidden) return; const go = () => { try { S[n]?.(); } catch {} }; if (ac.state === 'running') go(); else { const t = Date.now(); ac.resume().then(() => { if (Date.now() - t < 700) go(); }).catch(() => {}); } }
+export const prepare = () => { if (ac && vol.rx) CROWD.forEach(sample); };
+export function play(n) { if (!(CROWD.includes(n) ? vol.rx : vol.fx) || !ac || document.hidden) return; const go = () => { try { S[n]?.(); } catch {} }; if (ac.state === 'running') go(); else { const t = Date.now(); ac.resume().then(() => { if (Date.now() - t < 700) go(); }).catch(() => {}); } }
 
 // ---- music: a short loop made of soft plucks, bass and light percussion. It gets tighter while a question is running.
 let mood = 'calm', step = 0, next = 0, timer;
